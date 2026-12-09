@@ -1,0 +1,493 @@
+---
+layout: default
+title: PrivacyLint Pro
+---
+
+<section class="page-content">
+  <div class="container">
+
+    <h1 class="product-detail-title">
+      PrivacyLint Pro
+      <span class="status-badge status-coming-soon">Coming Soon</span>
+    </h1>
+    <p class="product-platform-note">Visual Studio Extension &mdash; Windows</p>
+
+    <p>
+      Privacy problems are far cheaper to fix while the code is still on your screen.
+      PrivacyLint is a Visual Studio extension that checks your C# and ASP.NET code for
+      GDPR, CCPA and HIPAA issues as you work &mdash; personal data in logs, endpoints
+      without authorization, weak password settings, missing HTTPS, and more.
+    </p>
+
+    <p>
+      Every finding appears in the Visual Studio Error List with the regulation it relates to.
+      PrivacyLint Pro adds a one-click <strong>Privacy Audit Report</strong> for your whole
+      solution, ready to hand to a compliance officer, DPO or auditor.
+    </p>
+
+    <h2>Free and Pro</h2>
+
+    <ul>
+      <li><strong>Free:</strong> all 36 diagnostics run live in the Error List as you build.</li>
+      <li><strong>Pro:</strong> <em>Tools &rarr; PrivacyLint &rarr; Generate Privacy Audit Report</em> produces an HTML report and a SARIF file for the whole solution, plus a policy and process checklist.</li>
+    </ul>
+
+    <div class="product-cta-block">
+      <p><strong>PrivacyLint Pro is coming soon.</strong></p>
+      <p>Check back here for pricing and purchase links.</p>
+    </div>
+
+    <h2 id="report-guide">Reading Your Audit Report</h2>
+
+    <p>
+      The report is a single self-contained HTML file (and a SARIF file for tools such as
+      GitHub code scanning) saved next to your solution file. Every rule ID in the report
+      links to its explanation further down this page.
+    </p>
+
+    <ul>
+      <li><strong>Scope.</strong> All C# projects in the solution except test projects.</li>
+      <li><strong>Severity.</strong> <em>Error</em> and <em>Warning</em> findings should be reviewed and fixed or consciously accepted. <em>Info</em> findings are recommendations.</li>
+      <li><strong>Regulations.</strong> The badges on each finding name the articles it relates to. Hover over a badge for a plain-language summary.</li>
+      <li><strong>&ldquo;Possibly OK&rdquo;.</strong> Some findings are flagged as a likely acceptable case, for example a password hash that is only used for sign-in. Review them, then leave them or suppress them.</li>
+      <li><strong>Policy &amp; Process Checklist.</strong> Items marked Pass or Fail are detected from documentation files in your project root. <em>Manual review</em> items cannot be verified from code and need sign-off from your compliance team.</li>
+    </ul>
+
+    <h2 id="suppressing">Suppressing a Rule</h2>
+
+    <p>PrivacyLint rules are standard Roslyn analyzers, so you can tune them the usual way.</p>
+
+<pre><code>// One place in code
+#pragma warning disable PLH006
+public IActionResult Register(...) { ... }
+#pragma warning restore PLH006
+
+# Whole project or solution (.editorconfig)
+[*.cs]
+dotnet_diagnostic.PLH006.severity = none</code></pre>
+
+    <p>
+      <strong>A note on compliance.</strong> PrivacyLint finds code patterns that commonly
+      indicate privacy or security gaps. It cannot confirm that your organisation is
+      compliant with any regulation, and it is not legal advice.
+    </p>
+
+    <h2 id="rules">Rule Reference</h2>
+
+    <p>All 36 rules, grouped by category.</p>
+
+    <ul>
+      <li><strong>Access Control</strong>: <a href="#PLA001">PLA001</a>, <a href="#PLA002">PLA002</a>, <a href="#PLA003">PLA003</a>, <a href="#PLA004">PLA004</a>, <a href="#PLA005">PLA005</a>, <a href="#PLA006">PLA006</a>, <a href="#PLA007">PLA007</a></li>
+      <li><strong>Boundary &amp; Transport</strong>: <a href="#PLB001">PLB001</a>, <a href="#PLB002">PLB002</a>, <a href="#PLB003">PLB003</a>, <a href="#PLB004">PLB004</a>, <a href="#PLB005">PLB005</a>, <a href="#PLB006">PLB006</a></li>
+      <li><strong>Configuration</strong>: <a href="#PLC001">PLC001</a>, <a href="#PLC002">PLC002</a>, <a href="#PLC003">PLC003</a>, <a href="#PLC004">PLC004</a>, <a href="#PLC005">PLC005</a>, <a href="#PLC006">PLC006</a></li>
+      <li><strong>HTTP &amp; API</strong>: <a href="#PLH001">PLH001</a>, <a href="#PLH002">PLH002</a>, <a href="#PLH003">PLH003</a>, <a href="#PLH004">PLH004</a>, <a href="#PLH005">PLH005</a>, <a href="#PLH006">PLH006</a>, <a href="#PLH007">PLH007</a>, <a href="#PLH008">PLH008</a></li>
+      <li><strong>Logging</strong>: <a href="#PLL001">PLL001</a>, <a href="#PLL002">PLL002</a>, <a href="#PLL003">PLL003</a></li>
+      <li><strong>Storage &amp; Data Subject Rights</strong>: <a href="#PLS001">PLS001</a>, <a href="#PLS002">PLS002</a>, <a href="#PLS003">PLS003</a>, <a href="#PLS004">PLS004</a>, <a href="#PLS005">PLS005</a>, <a href="#PLS006">PLS006</a></li>
+    </ul>
+
+    <h3>Access Control</h3>
+
+    <div id="PLA001" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLA001 &mdash; Controller action accessing PII/ePHI lacks [Authorize] <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>Every controller action that accesses personally identifiable or protected health information must be restricted to authenticated users. Add [Authorize] (optionally with roles/policies) to enforce access control.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> Action '…' on '…' touches PII/ePHI but has no [Authorize] attribute — HIPAA §164.312(a)(1) requires access control</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>HIPAA §164.312(a)(1)</strong> &mdash; Access Control — only authorised users may access ePHI</li>
+        <li><strong>HIPAA §164.308(a)(10)</strong> &mdash; Information Access Management — role-based access required</li>
+        <li><strong>GDPR Art. 32</strong> &mdash; Security of processing</li>
+      </ul>
+    </div>
+
+    <div id="PLA002" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLA002 &mdash; Identity configuration missing MFA requirement <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>HIPAA §164.312(d) requires that entity authentication be used before access to ePHI. Enable multi-factor authentication by setting options.SignIn.RequireConfirmedAccount = true and options.Tokens.AuthenticatorTokenProvider to a TOTP provider, or by using an MFA-enforcing policy.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> Identity registration (AddIdentity / AddDefaultIdentity / AddIdentityCore) in '…' does not require two-factor authentication — HIPAA §164.312(d) requires MFA controls</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>HIPAA §164.312(d)</strong> &mdash; Person or Entity Authentication — MFA required</li>
+        <li><strong>HIPAA §164.308(a)(10)</strong> &mdash; Information Access Management — MFA technical controls</li>
+        <li><strong>GDPR Art. 32</strong> &mdash; Security of processing — appropriate technical measures</li>
+      </ul>
+    </div>
+
+    <div id="PLA003" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLA003 &mdash; Special-category data field without consent or legal-basis check <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>GDPR Article 9 prohibits processing special-category data (health, biometric, racial origin, religious belief, political opinion, criminal history, etc.) without an explicit legal basis or consent. Mark the property with [SpecialCategoryData(LegalBasis = "...")] and ensure a consent check is enforced before access.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> Property '…' in '…' appears to hold GDPR Art. 9 special-category data but no consent/legal-basis check is present — explicit basis is required.</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>GDPR Art. 9</strong> &mdash; Special categories of personal data — explicit consent or specific legal basis required</li>
+        <li><strong>CCPA §1798.121</strong> &mdash; Right to Limit Use of Sensitive Personal Information</li>
+        <li><strong>HIPAA §164.502</strong> &mdash; Uses and disclosures of PHI — restrictions apply</li>
+      </ul>
+    </div>
+
+    <div id="PLA004" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLA004 &mdash; Identity configuration missing brute-force lockout protection <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>HIPAA §164.312(a)(1) (2025 NPRM) requires that covered entities deploy technical controls that disable or suspend access after a configurable number of failed authentication attempts (brute-force protection). Configure options.Lockout.MaxFailedAccessAttempts and options.Lockout.DefaultLockoutTimeSpan in your AddIdentity / AddDefaultIdentity options lambda, or add rate-limiting middleware to the authentication pipeline.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> Identity registration (AddIdentity / AddDefaultIdentity / AddIdentityCore) in '…' does not configure login-attempt limits — HIPAA §164.312(a)(1) requires technical controls that disable access after a configurable number of failed authentication attempts</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>HIPAA §164.312(a)(1)</strong> &mdash; Access Control — login attempt limits; disable access after configurable failed attempts</li>
+        <li><strong>HIPAA §164.308(a)(10)</strong> &mdash; Information Access Management — technical controls to verify identity</li>
+        <li><strong>GDPR Art. 32</strong> &mdash; Security of processing — appropriate technical measures</li>
+      </ul>
+    </div>
+
+    <div id="PLA005" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLA005 &mdash; [Authorize] uses a hardcoded role string <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>HIPAA §164.308(a)(9) requires minimum necessary access and flags hardcoded role assignments. Use AddAuthorization policies instead of inline Roles strings.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> [Authorize(Roles = "…")] uses a hardcoded role string. Replace with a named policy ([Authorize(Policy = "...")]) to satisfy HIPAA §164.308(a)(9) privilege-separation requirements.</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>HIPAA §164.308(a)(9)</strong> &mdash; Workforce Security — flag hardcoded role assignments; minimum necessary access</li>
+        <li><strong>HIPAA §164.312(a)(1)</strong> &mdash; Access Control — privilege separation; separate IDs for admin vs. standard access</li>
+      </ul>
+    </div>
+
+    <div id="PLA006" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLA006 &mdash; Automated decision-making without audit log <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>GDPR Art. 22 restricts purely automated decision-making that has legal or significant effects on individuals. Any ML prediction or scoring call should be accompanied by an audit log recording the input, decision, and timestamp to demonstrate accountability.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> ML inference call '…' makes an automated decision with no audit log in the containing method. GDPR Art. 22 requires safeguards for automated decisions with legal or significant effect.</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>GDPR Art. 22</strong> &mdash; No purely automated decisions with legal/significant effect without safeguards</li>
+        <li><strong>GDPR Art. 5(1)(a)</strong> &mdash; Lawfulness, fairness and transparency — automated processing must be transparent</li>
+        <li><strong>GDPR Art. 13(2)(f)</strong> &mdash; Inform data subjects of automated decision-making logic, significance, and consequences</li>
+      </ul>
+    </div>
+
+    <div id="PLA007" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLA007 &mdash; Missing account deactivation endpoint <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>HIPAA §164.308(a)(9) requires that access is terminated no later than 1 hour after an employment or business arrangement ends. GDPR Art. 17 and CCPA §1798.105 also require deletion/deactivation mechanisms. Controllers that create user accounts must expose a corresponding deactivation or deletion endpoint.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> Controller '…' has user/account creation endpoints but no corresponding deactivation, disable, or delete endpoint. HIPAA §164.308(a)(9) requires access termination within 1 hour of employment end.</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>HIPAA §164.308(a)(9)</strong> &mdash; Workforce Security — terminate access no later than 1 hour after employment/arrangement ends</li>
+        <li><strong>GDPR Art. 17</strong> &mdash; Right to erasure — deletion of account and associated personal data</li>
+        <li><strong>CCPA §1798.105</strong> &mdash; Right to Delete — verifiable consumer deletion request process required</li>
+      </ul>
+    </div>
+
+    <h3>Boundary &amp; Transport</h3>
+
+    <div id="PLB001" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLB001 &mdash; PII/ePHI write endpoint missing audit log call <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>HIPAA §164.308(a)(7) and GDPR Art. 30 require that all create, update, and delete operations on protected data be logged for review and investigation. Add a call to your audit-logging service (e.g. _auditLog.WriteAsync(...)) before or after the write operation.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> Action '…' on '…' writes PII/ePHI but contains no audit log call — HIPAA §164.308(a)(7) requires audit controls</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>HIPAA §164.308(a)(7)</strong> &mdash; Audit Controls — activity review and log retention required</li>
+        <li><strong>HIPAA §164.312(c)(1)</strong> &mdash; Integrity — corroborate ePHI has not been altered</li>
+        <li><strong>GDPR Art. 30</strong> &mdash; Records of processing activities</li>
+      </ul>
+    </div>
+
+    <div id="PLB002" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLB002 &mdash; PII/ePHI endpoint allows plain HTTP (no HTTPS enforcement) <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>HIPAA §164.312(e)(1) and GDPR Art. 32 require that personal/health data be encrypted in transit. Ensure app.UseHttpsRedirection() is called before app.UseRouting() in Startup.Configure / Program.cs, and that [RequireHttps] is applied to PII controllers.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> '…' returns PII/ePHI data but HTTPS is not enforced — HIPAA §164.312(e)(1) requires encryption of PHI in transit</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>HIPAA §164.312(e)(1)</strong> &mdash; Transmission Security — encryption of ePHI in transit required</li>
+        <li><strong>HIPAA §164.312(b)(1)</strong> &mdash; Encryption and Decryption — NIST SP 800-52 in transit</li>
+        <li><strong>GDPR Art. 32</strong> &mdash; Security of processing — encryption of personal data</li>
+        <li><strong>CCPA §1798.150</strong> &mdash; Breach liability — unencrypted data triggers civil liability</li>
+      </ul>
+    </div>
+
+    <div id="PLB003" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLB003 &mdash; Startup Configure method missing global exception-handling middleware <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>HIPAA §164.308(a)(12) requires a written incident response plan and security incident logging. A global exception handler is the first line of breach detection.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> '…' configures the application pipeline but registers no global exception-handling middleware. Add UseExceptionHandler or equivalent to satisfy HIPAA §164.308(a)(12) incident response requirements.</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>HIPAA §164.308(a)(12)</strong> &mdash; Security Incident Procedures — identify, respond, mitigate, document incidents</li>
+        <li><strong>GDPR Art. 33</strong> &mdash; Breach Notification — notify supervisory authority within 72 hours</li>
+        <li><strong>GDPR Art. 34</strong> &mdash; Breach Notification — notify affected users when breach poses high risk</li>
+      </ul>
+    </div>
+
+    <div id="PLB004" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLB004 &mdash; Missing HTTPS redirect middleware <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>GDPR Art. 32 and HIPAA §164.312(e)(1) require encryption of personal data in transit. The pipeline should call UseHttpsRedirection() so all HTTP requests are redirected to HTTPS.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> '…' configures a request pipeline without 'UseHttpsRedirection()'. HTTPS redirect is required for data-in-transit protection.</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>GDPR Art. 32</strong> &mdash; Security of processing — encryption of personal data in transit</li>
+        <li><strong>HIPAA §164.312(e)(1)</strong> &mdash; Transmission Security — encryption of ePHI in transit required</li>
+        <li><strong>CCPA §1798.150</strong> &mdash; Breach liability — unencrypted data triggers civil liability</li>
+      </ul>
+    </div>
+
+    <div id="PLB005" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLB005 &mdash; Missing HSTS middleware <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>GDPR Art. 32 and Art. 25 require data protection by design. HTTP Strict Transport Security (HSTS) prevents SSL-stripping attacks by instructing browsers to always use HTTPS.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> '…' configures a request pipeline without 'UseHsts()'. HSTS enforces HTTPS-only communication after the first contact.</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>GDPR Art. 32</strong> &mdash; Security of processing — appropriate technical and organisational measures</li>
+        <li><strong>GDPR Art. 25</strong> &mdash; Data protection by design and by default</li>
+        <li><strong>HIPAA §164.312(e)(1)</strong> &mdash; Transmission Security — HSTS enforces HTTPS-only after first contact</li>
+      </ul>
+    </div>
+
+    <div id="PLB006" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLB006 &mdash; Overly permissive CORS policy <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>GDPR Art. 32 and Art. 25 require data protection by design. AllowAnyOrigin() exposes APIs to cross-origin attacks from any website. Specify an explicit allow-list of trusted origins.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> CORS policy uses 'AllowAnyOrigin()' which allows any domain to make cross-origin requests. Restrict allowed origins to known, trusted domains.</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>GDPR Art. 32</strong> &mdash; Security of processing — appropriate technical and organisational measures</li>
+        <li><strong>GDPR Art. 25</strong> &mdash; Data protection by design and by default — minimise access to personal data</li>
+        <li><strong>CCPA §1798.150</strong> &mdash; Breach liability — reasonable security measures required</li>
+      </ul>
+    </div>
+
+    <h3>Configuration</h3>
+
+    <div id="PLC001" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLC001 &mdash; Class holding personal data has no [DataRetentionPolicy] <span style="font-size:0.8rem; font-weight:normal;">(Info)</span></h4>
+      <p>GDPR Art. 5(1)(e) requires personal data not be kept longer than necessary. Annotate classes that hold PII with [DataRetentionPolicy] to document and enforce your retention schedule. CCPA §1798.100(d) / HIPAA §164.530(j) have similar requirements.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> '…' contains PII properties but has no [DataRetentionPolicy] attribute. Declare how long this data is retained to satisfy GDPR Art. 5(1)(e).</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>GDPR Art. 5(1)(e)</strong> &mdash; Storage limitation — data not kept longer than necessary</li>
+        <li><strong>CCPA §1798.100(d)</strong> &mdash; Disclosure of retention periods</li>
+        <li><strong>HIPAA §164.530(j)</strong> &mdash; Documentation — retention of policies</li>
+      </ul>
+    </div>
+
+    <div id="PLC002" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLC002 &mdash; HttpClient / service for ePHI endpoint registered without BAA reference <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>HIPAA §164.308(b)(1) requires a Business Associate Agreement (BAA) before sharing ePHI with any third-party service provider. Add a comment or [BaaReference("&lt;vendor-baa-id&gt;")] attribute near the service registration to record that a BAA is in place.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> '…' registers a client/service for a third-party ePHI endpoint but no Business Associate Agreement reference is present — HIPAA §164.308(b)(1) requires a written BAA</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>HIPAA §164.308(b)(1)</strong> &mdash; Business Associate Contracts — written contract required before ePHI is shared with third party</li>
+      </ul>
+    </div>
+
+    <div id="PLC003" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLC003 &mdash; Identity/session configuration missing timeout <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>HIPAA §164.312(a)(1) requires automatic logoff after inactivity. Configure a session or cookie expiry to satisfy this requirement.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> '…' is configured without an idle-timeout or session-expiry setting. Set ExpireTimeSpan, IdleTimeout, or SlidingExpiration to enforce automatic logoff.</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>HIPAA §164.312(a)(1)</strong> &mdash; Access Control — automatic logoff required; terminate session after inactivity period</li>
+      </ul>
+    </div>
+
+    <div id="PLC004" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLC004 &mdash; Password policy explicitly weakened below baseline <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>Explicitly disabling password complexity requirements or setting MinimumLength below 8 weakens credential security in violation of HIPAA §164.308(a)(11).</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> Password option '…' is set to a value that weakens security. HIPAA §164.308(a)(11) and GDPR Art. 32 require appropriate credential hygiene.</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>HIPAA §164.308(a)(11)</strong> &mdash; Security Awareness Training — no default passwords; password hygiene required</li>
+        <li><strong>GDPR Art. 32</strong> &mdash; Security of processing — appropriate technical measures</li>
+      </ul>
+    </div>
+
+    <div id="PLC005" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLC005 &mdash; Personal-data class missing consent mechanism <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>GDPR Art.7 requires that consent is freely given, specific, informed, unambiguous, and withdrawable at any time. Where consent is the lawful basis for processing, the system must record and produce evidence of consent on demand.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> Class '…' stores personal data ([PersonalData] properties) but has no consent-recording method and no [HasConsentMechanism] attribute. Add a consent method or annotate the class. (GDPR Art.7, CCPA §1798.135).</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>GDPR Art. 7</strong> &mdash; Conditions for consent — demonstrable, withdrawable, specific</li>
+        <li><strong>GDPR Art. 6</strong> &mdash; Lawfulness of processing — consent as legal basis</li>
+        <li><strong>CCPA §1798.135</strong> &mdash; Opt-out links — do not sell/share my personal information</li>
+      </ul>
+    </div>
+
+    <div id="PLC006" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLC006 &mdash; Startup pipeline missing opt-out / do-not-sell route <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>CCPA §1798.135 requires a 'Do Not Sell or Share' opt-out mechanism. GDPR Art.21 gives data subjects the right to object at any time. Map an opt-out route or annotate the startup class with [HasOptOutLink].</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> '…' configures the request pipeline but includes no opt-out route and the class has no [HasOptOutLink] attribute. Add an opt-out endpoint or annotate the class. (CCPA §1798.135, GDPR Art.21).</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>CCPA §1798.135</strong> &mdash; Homepage must have 'Do Not Sell or Share My Personal Information' link</li>
+        <li><strong>CCPA §1798.120</strong> &mdash; Right to opt out of sale or sharing of personal information</li>
+        <li><strong>GDPR Art. 21</strong> &mdash; Right to object to processing — including profiling</li>
+      </ul>
+    </div>
+
+    <h3>HTTP &amp; API</h3>
+
+    <div id="PLH001" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLH001 &mdash; Controller action returns entity type directly <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>Returning entity models directly from API actions exposes all their properties, violating GDPR data minimisation (Art. 5(1)(c)) and data protection by design (Art. 25). Use view models or DTOs.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> Action '…' returns '…' directly. Use a DTO to avoid over-exposing fields that should not leave the server.</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>GDPR Art. 5(1)(c)</strong> &mdash; Data minimisation</li>
+        <li><strong>GDPR Art. 25</strong> &mdash; Data protection by design and by default</li>
+        <li><strong>CCPA §1798.100</strong> &mdash; Consumer right to know</li>
+      </ul>
+    </div>
+
+    <div id="PLH002" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLH002 &mdash; [AllowAnonymous] on a route that may expose personal data <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>Unauthenticated endpoints that return user-related data may violate GDPR Art. 32 access controls and HIPAA §164.312(d).</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> Route '…' is unauthenticated but its path suggests it accesses personal data. Verify this endpoint does not expose PII without authorisation.</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>GDPR Art. 32</strong> &mdash; Security of processing</li>
+        <li><strong>HIPAA §164.312(d)</strong> &mdash; Authentication</li>
+      </ul>
+    </div>
+
+    <div id="PLH003" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLH003 &mdash; PII passed as a URL query parameter <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>Personal data in URL query strings is logged by web servers, CDNs, and proxies, violating GDPR Art. 5(1)(f) and HIPAA §164.312(c) transmission security requirements.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> Parameter '…' looks like PII but is bound from the query string. PII in URLs appears in server logs and browser history. Use [FromBody] or POST instead.</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>GDPR Art. 5(1)(f)</strong> &mdash; Integrity and confidentiality</li>
+        <li><strong>HIPAA §164.312(c)</strong> &mdash; Integrity — transmission security</li>
+      </ul>
+    </div>
+
+    <div id="PLH004" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLH004 &mdash; Application pipeline missing health-check endpoint <span style="font-size:0.8rem; font-weight:normal;">(Info)</span></h4>
+      <p>HIPAA §164.308(a)(13) requires contingency planning including verification that critical systems can be restored. Health-check endpoints enable availability monitoring.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> '…' configures the application pipeline but registers no health-check endpoint. Add services.AddHealthChecks() and app.MapHealthChecks() to satisfy HIPAA §164.308(a)(13).</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>HIPAA §164.308(a)(13)</strong> &mdash; Contingency Plan — disaster recovery, restore critical systems within 72 hours</li>
+      </ul>
+    </div>
+
+    <div id="PLH005" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLH005 &mdash; PHI law-enforcement disclosure endpoint missing attestation verification <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>HIPAA §164.509 (Apr 2024 Privacy Rule) requires obtaining a signed attestation before disclosing PHI for law enforcement, judicial proceedings, or health oversight. The attestation must confirm the PHI will not be used to investigate reproductive health care.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> Method '…' appears to disclose PHI to law enforcement but contains no attestation verification. HIPAA §164.509 requires a signed attestation before disclosing PHI for law enforcement or judicial purposes.</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>HIPAA §164.502</strong> &mdash; Prohibition on reproductive health disclosures to law enforcement</li>
+        <li><strong>HIPAA §164.509</strong> &mdash; Attestation required before disclosing PHI for law enforcement / judicial proceedings</li>
+        <li><strong>HIPAA §164.512</strong> &mdash; Restricted disclosures — reproductive health care context check required</li>
+      </ul>
+    </div>
+
+    <div id="PLH006" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLH006 &mdash; Data-collection endpoint missing [HasPrivacyNotice] <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>GDPR Art.13 and CCPA §1798.100 require consumers to be informed at the point of data collection. Add [HasPrivacyNotice] to the controller class or action to declare that a compliant privacy notice is displayed.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> Method '…' collects personal data but its class has no [HasPrivacyNotice] attribute. Add [HasPrivacyNotice] to confirm a privacy notice is shown to users. (GDPR Art.13/14, CCPA §1798.100).</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>GDPR Art. 13</strong> &mdash; Information to be provided at point of collection</li>
+        <li><strong>GDPR Art. 14</strong> &mdash; Information where data not collected directly from subject</li>
+        <li><strong>CCPA §1798.100</strong> &mdash; Notice at point of collection — categories, purposes, retention</li>
+      </ul>
+    </div>
+
+    <div id="PLH007" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLH007 &mdash; Missing cookie consent middleware <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>GDPR Art. 7 requires that consent for cookies and tracking is freely given, specific, informed, and unambiguous. UseCookiePolicy() with CheckConsentNeeded = context =&gt; true enforces this at the middleware level.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> '…' configures authentication or cookies but has no 'UseCookiePolicy()' call. Cookie consent is required under GDPR Art. 7.</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>GDPR Art. 7</strong> &mdash; Conditions for consent — freely given, specific, informed, unambiguous</li>
+        <li><strong>GDPR Art. 5(1)(a)</strong> &mdash; Lawfulness, fairness and transparency</li>
+        <li><strong>CCPA §1798.135</strong> &mdash; Opt-out links — do not sell/share; limit sensitive personal information</li>
+      </ul>
+    </div>
+
+    <div id="PLH008" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLH008 &mdash; Missing age verification on signup <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>CCPA §1798.120 prohibits selling personal data of users under 16 without affirmative opt-in, and under-13 requires parental consent. Signup endpoints should collect and verify age or date-of-birth.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> Method '…' accepts registrations but has no age-related parameter or age-verification call. CCPA §1798.120 prohibits selling data of users under 16 without affirmative opt-in.</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>CCPA §1798.120</strong> &mdash; No selling data of anyone under 16 without affirmative opt-in; under 13 requires parental consent</li>
+        <li><strong>GDPR Art. 8</strong> &mdash; Child's consent — age of digital consent (16, or lower by member state)</li>
+        <li><strong>CCPA §1798.100</strong> &mdash; General duties at collection — proportionality, purpose limitation</li>
+      </ul>
+    </div>
+
+    <h3>Logging</h3>
+
+    <div id="PLL001" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLL001 &mdash; Potential PII logged via structured logging <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>Logging complex objects whose properties include names like Email, Phone, SSN, DateOfBirth, etc. risks leaking PII to log sinks. GDPR Art. 32 / CCPA §1798.150 / HIPAA §164.312(a).</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> Argument '…' of type '…' may contain PII fields. Use an explicit DTO or redact sensitive properties before logging.</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>GDPR Art. 5(1)(f)</strong> &mdash; Integrity and confidentiality of personal data</li>
+        <li><strong>GDPR Art. 32</strong> &mdash; Security of processing</li>
+        <li><strong>CCPA §1798.150</strong> &mdash; Consumer right to sue for data breach</li>
+        <li><strong>HIPAA §164.312(a)</strong> &mdash; Access control — technical safeguards</li>
+      </ul>
+    </div>
+
+    <div id="PLL002" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLL002 &mdash; PII property passed directly to logger <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>Directly logging PII-named properties risks exposing personal data in log sinks (e.g. Sentry, Application Insights). GDPR Art. 5(1)(f) / CCPA §1798.150 / HIPAA §164.312(c).</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> '…' looks like a PII field. Redact or omit it before logging.</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>GDPR Art. 5(1)(f)</strong> &mdash; Integrity and confidentiality</li>
+        <li><strong>CCPA §1798.150</strong> &mdash; Consumer right to sue for data breach</li>
+        <li><strong>HIPAA §164.312(c)</strong> &mdash; Integrity controls</li>
+      </ul>
+    </div>
+
+    <div id="PLL003" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLL003 &mdash; Raw Exception logged — may expose PII in stack trace or inner data <span style="font-size:0.8rem; font-weight:normal;">(Info)</span></h4>
+      <p>Exception.ToString() captures InnerException chains and Data dictionaries that may contain user-submitted values. GDPR Art. 32 / HIPAA §164.312(a).</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> Logging the full exception object may expose PII embedded in request data or inner exceptions. Consider logging only ex.Message or a sanitised summary.</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>GDPR Art. 32</strong> &mdash; Security of processing</li>
+        <li><strong>HIPAA §164.312(a)</strong> &mdash; Access control</li>
+      </ul>
+    </div>
+
+    <h3>Storage &amp; Data Subject Rights</h3>
+
+    <div id="PLS001" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLS001 &mdash; PII-named property missing [PersonalData] annotation <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>Properties containing PII should be annotated with [PersonalData] so that ASP.NET Identity's built-in GDPR scaffolding can erase or export them on request. GDPR Art. 17 &amp; 20 / CCPA §1798.105.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> Property '…' looks like personal data but lacks [PersonalData]. Add [PersonalData] to include it in erasure and portability workflows.…</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>GDPR Art. 17</strong> &mdash; Right to erasure</li>
+        <li><strong>GDPR Art. 20</strong> &mdash; Right to data portability</li>
+        <li><strong>CCPA §1798.105</strong> &mdash; Right to delete personal information</li>
+      </ul>
+    </div>
+
+    <div id="PLS002" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLS002 &mdash; PII stored in HTTP session or context items <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>PII placed in Session or Items may persist beyond the user's intended session or be accidentally logged. GDPR Art. 5(1)(e) storage limitation / Art. 32 security of processing.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> Storing '…' in … has no retention control and may violate GDPR storage limitation. Consider storing only a non-PII reference (e.g. a user ID) and looking up PII on demand.</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>GDPR Art. 5(1)(e)</strong> &mdash; Storage limitation</li>
+        <li><strong>GDPR Art. 32</strong> &mdash; Security of processing</li>
+      </ul>
+    </div>
+
+    <div id="PLS003" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLS003 &mdash; Personal data property stored without encryption attribute <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>HIPAA §164.312(b)(1) (upgraded to a required standard) mandates encrypting ePHI at rest per NIST SP 800-111. GDPR Art. 32 and CCPA §1798.150 similarly require encryption as a reasonable security measure. Add an [Encrypted], [EncryptedColumn], or [ProtectedPersonalData] attribute to record that column-level encryption is configured.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> Property '…' holds personal data but has no encryption attribute — HIPAA §164.312(b)(1) requires ePHI at rest to be encrypted (NIST SP 800-111)</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>HIPAA §164.312(b)(1)</strong> &mdash; Encryption and Decryption — NIST SP 800-111 at rest (now required)</li>
+        <li><strong>GDPR Art. 32</strong> &mdash; Security of processing — encryption of personal data</li>
+        <li><strong>CCPA §1798.150</strong> &mdash; Breach liability — unencrypted data triggers civil liability</li>
+      </ul>
+    </div>
+
+    <div id="PLS004" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLS004 &mdash; Class with personal data has no erasure / right-to-be-forgotten mechanism <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>GDPR Art. 17 gives data subjects the right to have their personal data erased. CCPA §1798.105 similarly requires businesses to delete personal information on request. Classes that store [PersonalData]-annotated properties must include a soft-delete flag (e.g. IsDeleted, DeletedAt), an anonymisation method, or a repository Delete method so that erasure requests can be fulfilled.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> '…' stores [PersonalData] but has no soft-delete, erasure, or anonymisation mechanism — GDPR Art. 17 and CCPA §1798.105 require the ability to delete personal data on request.</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>GDPR Art. 17</strong> &mdash; Right to erasure — right to be forgotten; deletion endpoint required</li>
+        <li><strong>GDPR Art. 5(1)(e)</strong> &mdash; Storage limitation — data not kept longer than necessary</li>
+        <li><strong>CCPA §1798.105</strong> &mdash; Right to Delete — must cascade deletion to service providers</li>
+        <li><strong>CCPA §1798.106</strong> &mdash; Right to Correct — inaccurate personal data must be erasable</li>
+      </ul>
+    </div>
+
+    <div id="PLS005" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLS005 &mdash; Class with personal data has no data-portability / export mechanism <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>GDPR Art. 20 gives data subjects the right to receive their personal data in a structured, commonly used, machine-readable format (e.g. JSON or CSV) and transmit it to another controller. CCPA §1798.110 similarly requires a portable, usable format in response to access requests. Classes storing [PersonalData]-annotated properties should expose an export method (ToJson, ToCsv, GetExport) or implement IExportable / IPortable.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> '…' stores [PersonalData] but has no export or portability mechanism — GDPR Art. 20 requires personal data to be provided in a structured, machine-readable format on request.</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>GDPR Art. 20</strong> &mdash; Right to data portability — structured export (JSON/CSV) required</li>
+        <li><strong>CCPA §1798.110</strong> &mdash; Right to Know / Access — response must be in machine-readable, portable format</li>
+        <li><strong>CCPA §1798.100</strong> &mdash; General duties — right of access</li>
+      </ul>
+    </div>
+
+    <div id="PLS006" class="rule-entry" style="margin-bottom:28px;">
+      <h4>PLS006 &mdash; Personal data class lacks a rectification mechanism <span style="font-size:0.8rem; font-weight:normal;">(Warning)</span></h4>
+      <p>GDPR Art. 16 and CCPA §1798.106 require that inaccurate personal data can be corrected upon request. Add an update or rectification method to this class.</p>
+      <p style="font-size:0.9rem;"><em>Example message:</em> Class '…' has [PersonalData] properties but no update or rectification method. Add an Update/Edit/Rectify method to satisfy GDPR Art. 16 and CCPA §1798.106.</p>
+      <ul style="font-size:0.9rem;">
+        <li><strong>GDPR Art. 16</strong> &mdash; Right to rectification — user must be able to update personal data</li>
+        <li><strong>CCPA §1798.106</strong> &mdash; Right to Correct — must have correction/update mechanism for inaccurate personal data</li>
+      </ul>
+    </div>
+
+    <p>
+      <a href="{{ '/products.html' | relative_url }}" class="btn">
+        &larr; All Products
+      </a>
+    </p>
+
+  </div>
+</section>
