@@ -27,7 +27,7 @@ NovaWright Studios is a small operation. That means the work this year spread ac
 
 **PrivacyLint** is manother Visual Studio extension. Roslyn analyzers for GDPR, CCPA, and HIPAA compliance in C# / ASP.NET code. Catches PII leaks in logs, HTTP responses, and storage at compile time. Generates an HTML + SARIF audit report for your DPO.
 
-**Project Echo** is the Unity puzzle game about switching between Past and Present. It's the one I think about most, and the one most of this blog has been circling.
+**Project Echo** is the Godot puzzle game about switching between Past and Present. It's the one I think about most, and the one most of this blog has been circling.
 
 ---
 
